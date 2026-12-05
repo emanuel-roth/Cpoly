@@ -1220,7 +1220,7 @@ class RootSystem(BaseRootSystem):
         ]
 
     def is_polystable(self, comp_poly, check=True):
-            r"""Tests whether ``comp_poly`` is polystable. A complementary polyhedron is polystable if the degree of every one-dimensional facet is less than or equal to zero, and degree 0 facets have degree 0 oppositve facets
+            r"""Tests whether ``comp_poly`` is polystable. A complementary polyhedron is polystable if the degree of every one-dimensional facet is less than or equal to zero, and degree 0 facets have degree 0 opposite facets
     
             INPUT:
                 - ``comp_poly`` -- a complementary polyhedron
