@@ -1,0 +1,11 @@
+{#- "Home" link in the left sidebar, just below the search box.
+    Uses Furo's navigation-tree classes so it looks like the other entries,
+    and is highlighted when the home page (index) is open. -#}
+{%- set on_home = pagename == root_doc %}
+<div class="sidebar-tree sidebar-home">
+  <ul{% if on_home %} class="current"{% endif %}>
+    <li class="toctree-l1{% if on_home %} current current-page{% endif %}">
+      <a class="reference internal{% if on_home %} current{% endif %}" href="{{ pathto(root_doc) }}">Home</a>
+    </li>
+  </ul>
+</div>

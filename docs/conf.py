@@ -49,6 +49,13 @@ mathjax3_config = {
 }
 
 latex_engine = "lualatex"
+latex_elements = {
+    # The toctree in index.rst uses :maxdepth: 1, which Sphinx turns into
+    # \setcounter{tocdepth}{0} (chapters only). Also list the three sections
+    # (Defining / Stability conditions / Special and Jordan-Hölder facets)
+    # in the PDF's table of contents.
+    "tableofcontents": r"\setcounter{tocdepth}{1}\sphinxtableofcontents",
+}
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
@@ -70,12 +77,30 @@ html_static_path = ["_static"]
 html_css_files = [
     "custom.css",
 ]
+# Remembers the light/dark theme across pages when the HTML is opened from disk.
+html_js_files = [
+    "theme-persist.js",
+]
 html_theme_options = {
     "light_logo": "cpolylogo.svg",
     "dark_logo": "cpolylogodark.svg",
     "sidebar_hide_name": True,
 }
 html_favicon = "_static/favicon.ico"
+# Furo's default left sidebar, plus a "Home" link (_templates/sidebar/home.html)
+# just below the search box.
+html_sidebars = {
+    "**": [
+        "sidebar/brand.html",
+        "sidebar/search.html",
+        "sidebar/scroll-start.html",
+        "sidebar/home.html",
+        "sidebar/navigation.html",
+        "sidebar/ethical-ads.html",
+        "sidebar/scroll-end.html",
+        "sidebar/variant-selector.html",
+    ]
+}
 html_show_sourcelink = False
 viewcode_follow_imported_members = False
 if not HAVE_SAGE:
@@ -85,3 +110,6 @@ autodoc_default_options = {
     "inherited-members": True,
     "show-inheritance": True,
 }
+# Show "degree()" instead of "RootSystem.degree()" in the right-hand
+# table of contents, so the entries fit in the sidebar.
+toc_object_entries_show_parents = "hide"

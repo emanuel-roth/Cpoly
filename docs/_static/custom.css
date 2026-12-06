@@ -1,0 +1,22 @@
+/* Wider right-hand "On this page" sidebar, so long method names are not cut off.
+   Only applied on wide screens, where Furo shows the table of contents as a
+   column; on narrower screens it stays a slide-in drawer with Furo's defaults. */
+@media (min-width: 82em) {
+  .toc-drawer {
+    width: 20em;
+  }
+}
+
+/* Never break a method name in the middle of a word; wrap only between words. */
+.toc-tree a {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* "Home" link in the left sidebar: no extra gap before the page list below it. */
+.sidebar-home {
+  margin-bottom: 0;
+}
+.sidebar-home + .sidebar-tree {
+  margin-top: 0;
+}

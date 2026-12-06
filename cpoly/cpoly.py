@@ -6,11 +6,13 @@ from sage.combinat.subset import Subsets
 from itertools import combinations
 
 def greater_than(A, B):
-    r"""Compares two lists, and distinguishes when elements of :math:`B` are in :math:`A`
+    r"""Compares two tuples, and distinguishes when every element of :math:`A` is in :math:`B`. Used to test whether a facet :math:`A` is a face of a facet or Weyl chamber :math:`B`.
 
-    INPUT: Tuples :math:`A` and :math:`B`
+    INPUT:
+        - ``A`` -- a tuple
+        - ``B`` -- a tuple
 
-    OUTPUT: ``True`` if elements of :math:`B` are in :math:`A`, and ``False`` otherwise
+    OUTPUT: ``True`` if every element of :math:`A` is in :math:`B`, and ``False`` otherwise
 
     EXAMPLE::
 
@@ -132,9 +134,11 @@ class RootSystem(BaseRootSystem):
         return facets
     
     def weyl_chambers_smaller_than_facet(self, facet):
-        r"""Returns the Weyl chambers smaller than given facet
-                                        
-        OUTPUT: The Weyl chambers smaller than given facet
+        r"""Returns the Weyl chambers smaller than ``facet``, i.e., the Weyl chambers having ``facet`` as a face.
+
+        INPUT: ``facet`` -- a facet represented as a tuple of vertices in the weight lattice
+
+        OUTPUT: A list of the Weyl chambers smaller than ``facet``
         
         EXAMPLE::
         
@@ -181,7 +185,7 @@ class RootSystem(BaseRootSystem):
         return v.to_vector() * G * w.to_vector()
 
     def weight_to_root_space(self, weight):
-        r"""Express a weight as an element of the root space. Given a weight ``\lambda``, this method computes its coordinates with respect to the basis of simple roots and returns the corresponding element of the root space.
+        r"""Express a weight as an element of the root space. Given a weight :math:`\lambda`, this method computes its coordinates with respect to the basis of simple roots and returns the corresponding element of the root space.
 
         INPUT: ``weight`` -- an element of the weight lattice
         
@@ -403,7 +407,7 @@ class RootSystem(BaseRootSystem):
 
         INPUT:
             - ``comp_poly`` -- a complementary polyhedron
-            - ``check`` -- checks if ``comp_poly`` is a complementary polyhedron or not
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
 
 
         OUTPUT: ``True`` if ``comp_poly`` is a semistable complementary polyhedron, and ``False`` otherwise
@@ -430,10 +434,10 @@ class RootSystem(BaseRootSystem):
         r"""Tests whether ``comp_poly`` is stable. A complementary polyhedron is stable if the degree of every one-dimensional facet is less than zero.
     
         INPUT:
-            -``comp_poly`` -- a complementary polyhedron
-            - ``check`` -- checks if ``comp_poly`` is a complementary polyhedron or not
+            - ``comp_poly`` -- a complementary polyhedron
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
     
-        OUTPUT: ``True`` if ``comp_poly`` is a semistable complementary polyhedron, and ``False`` otherwise
+        OUTPUT: ``True`` if ``comp_poly`` is a stable complementary polyhedron, and ``False`` otherwise
 
         EXAMPLE::
         
@@ -479,12 +483,12 @@ class RootSystem(BaseRootSystem):
         return [alpha for alpha in roots if self.euclidean_product(alpha, self.weight_to_root_space(vertex)) == 1 and all(self.euclidean_product(alpha, self.weight_to_root_space(mu)) == 0 for mu in facet if mu != vertex)]
 
     def numerical_invariant(self, comp_poly, facet, vertex):
-        r"""Returns the degree associated to ``facet``. The degree is computed by choosing a Weyl chamber smaller than ``facet`` and summing the Euclidean products of its image under ``comp_poly`` with all roots in ``U_facet(facet)``.
+        r"""Returns the numerical invariant associated to ``vertex`` of ``facet``. It is computed by choosing a Weyl chamber smaller than ``facet`` and summing the Euclidean products of its image under ``comp_poly`` with all roots in ``psi(facet, vertex)``.
         
         INPUT:
             - ``comp_poly`` -- a complementary polyhedron
             - ``facet`` -- a facet
-            - ``vertex`` -- a vertex of ``facet``
+            - ``vertex`` -- a vertex of ``facet``; a ``ValueError`` is raised otherwise
         
         OUTPUT: A rational number
 
@@ -547,7 +551,7 @@ class RootSystem(BaseRootSystem):
             - ``comp_poly`` -- a complementary polyhedron
             - ``facet`` -- a facet
         
-        OUTPUT: The restriction of ``comp_poly`` to the Weyl chambers smaller than ``facet``
+        OUTPUT: An element of the root space, namely :math:`\sum_{\mu} \frac{2 n_\mu}{(\mu, \mu)} \mu`, where :math:`\mu` runs over the vertices of ``facet`` and :math:`n_\mu` is ``numerical_invariant(comp_poly, facet, mu)``
 
         EXAMPLE::
 
@@ -566,8 +570,6 @@ class RootSystem(BaseRootSystem):
         """
         if not self.is_comp_poly(comp_poly):
             raise ValueError("comp_poly must be a complementary polyhedron")
-
-        R = self.root_space()
 
         return sum(
             (
@@ -646,9 +648,11 @@ class RootSystem(BaseRootSystem):
     def project_to_facet_perp(self, v, facet):
         r"""Orthogonally projects ``v`` onto the orthogonal complement of the linear span of ``facet``.
 
-        INPUT: ``v`` -- an element of the root space, root lattice, or weight lattice
+        INPUT:
+            - ``v`` -- an element of the root space, root lattice, or weight lattice
+            - ``facet`` -- a facet represented as a tuple of vertices in the weight lattice
 
-        OUTPUT: ``v`` -- an element of the root space, root lattice, or weight lattice
+        OUTPUT: An element of the root space: the orthogonal projection of ``v`` onto the orthogonal complement of the span of ``facet``
 
         EXAMPLE::
 
@@ -705,9 +709,9 @@ class RootSystem(BaseRootSystem):
 
         INPUT:
             - ``chamber`` -- a Weyl chamber
-            - ``facet`` -- a facet in the Weyl chamber
+            - ``facet`` -- a facet of ``chamber``; a ``ValueError`` is raised otherwise
         
-        OUTPUT: The projected Weyl chamber in the perpendicular space of ``facet``
+        OUTPUT: A tuple of the projections of the vertices of ``chamber`` not in ``facet`` onto the perpendicular space of ``facet``
         
         EXAMPLE::
 
@@ -832,7 +836,7 @@ class RootSystem(BaseRootSystem):
         r"""Expresses an ambient vector in the root space of the induced root system on :math:`P^\perp`, where :math:`P` is the span of ``facet``.
 
         INPUT:
-            - ``v`` -- a vector in the ambient root space, assumed to lie in :math:`P^\perp``
+            - ``v`` -- a vector in the ambient root space, assumed to lie in :math:`P^\perp`
             - ``facet`` -- a facet of the ambient Weyl chamber, represented as a tuple of vertices in the weight lattice
 
         OUTPUT: A vector in the root space of the root system induced on :math:`P^\perp`, having the same coordinates with respect to the induced simple roots as ``v`` has with respect to the corresponding ambient vectors. If :math:`P^\perp` is zero-dimensional, the induced root system has no simple roots and the zero vector of its root space is returned.
@@ -964,13 +968,13 @@ class RootSystem(BaseRootSystem):
         }
 
     def comp_poly_facet(self, comp_poly, facet):
-        r"""Constructs the complementary polyhedron ``comp_poly`` projected down to :math:`P^\perp``, where :math:`P` is the ``facet``.
+        r"""Constructs the complementary polyhedron ``comp_poly`` projected down to :math:`P^\perp`, where :math:`P` is the span of ``facet``.
 
         INPUT:
             - ``comp_poly`` -- a complementary polyhedron of the ambient root system, represented as a dictionary whose keys are Weyl chambers and whose values are points in the ambient root space
             - ``facet`` -- a facet of the ambient Weyl chamber decomposition, represented as a tuple of vertices in the weight lattice
 
-        OUTPUT: A dictionary representing the complementary polyhedron induced on ``P^\perp``
+        OUTPUT: A dictionary representing the complementary polyhedron induced on :math:`P^\perp`
 
         EXAMPLE::
 
@@ -1009,7 +1013,7 @@ class RootSystem(BaseRootSystem):
         INPUT:
             - ``comp_poly`` -- a complementary polyhedron, represented as a dictionary mapping Weyl chambers to elements of the root space
             - ``facet`` -- a facet of the ambient root system, represented as a tuple of vertices in the weight lattice
-            - ``check`` -- checks if ``comp_poly`` is a complementary polyhedron or not
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
 
         OUTPUT: ``True`` if all numerical invariants associated to ``facet`` are zero, and ``False`` otherwise.
 
@@ -1036,15 +1040,15 @@ class RootSystem(BaseRootSystem):
             for vertex in facet
         )
 
-    def has_C1(self, comp_poly, facet, check=True):
-        r"""Tests whether ``comp_poly`` has property ``C1`` with respect to ``facet``, which means all the numerical invariants are greater than zero.
+    def has_B1(self, comp_poly, facet, check=True):
+        r"""Tests whether ``comp_poly`` has property ``B1`` with respect to ``facet``, which means all the numerical invariants are greater than zero.
 
         INPUT:
             - ``comp_poly`` -- a complementary polyhedron, represented as a dictionary mapping Weyl chambers to elements of the root space
             - ``facet`` -- a facet of the ambient root system, represented as a tuple of vertices in the weight lattice
-            - ``check`` -- checks if ``comp_poly`` is a complementary polyhedron or not
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
 
-        OUTPUT: ``True`` if all numerical invariants associated to ``facet`` are zero, and ``False`` otherwise.
+        OUTPUT: ``True`` if all numerical invariants associated to ``facet`` are greater than zero, and ``False`` otherwise.
 
         EXAMPLE::
 
@@ -1057,7 +1061,7 @@ class RootSystem(BaseRootSystem):
             sage: alpha = V.simple_roots()
             sage: comp_poly = {(Lambda[1], Lambda[2]): 1/2*alpha[2], (-Lambda[1] + Lambda[2], -Lambda[1]): alpha[1]+alpha[2], (-Lambda[2], Lambda[1] - Lambda[2]): alpha[2], (-Lambda[1] + Lambda[2], Lambda[2]): 1/2*(alpha[1]+alpha[2]), (Lambda[1], Lambda[1] - Lambda[2]): alpha[2], (-Lambda[2], -Lambda[1]): alpha[1]+alpha[2]}
             sage: Facet = A2.facets()[1]
-            sage: A2.has_C1(comp_poly, Facet)
+            sage: A2.has_B1(comp_poly, Facet)
             False
 
         """
@@ -1070,12 +1074,12 @@ class RootSystem(BaseRootSystem):
         )
 
     def has_J2(self, comp_poly, facet, check=True):
-        r"""Tests whether ``comp_poly`` has property ``J2`` with respect to ``facet``, which meansns the complementary polyhedron induced on the orthogonal complement of ``facet`` is stable.
+        r"""Tests whether ``comp_poly`` has property ``J2`` with respect to ``facet``, which means the complementary polyhedron induced on the orthogonal complement of ``facet`` is stable.
 
         INPUT:
             - ``comp_poly`` -- a complementary polyhedron of the ambient root system
             - ``facet`` -- a facet of the ambient root system, represented as a tuple of vertices in the weight lattice
-            - ``check`` -- checks if ``comp_poly`` is a complementary polyhedron or not
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
 
         OUTPUT: ``True`` if the complementary polyhedron induced on :math:`P^\perp` is stable, and ``False`` otherwise
 
@@ -1102,15 +1106,15 @@ class RootSystem(BaseRootSystem):
 
         return self_P.is_stable(comp_poly_P, check=False)
 
-    def has_C2(self, comp_poly, facet, check=True):
-        r"""Tests whether ``comp_poly`` has property ``C2`` with respect to ``facet``, which means the complementary polyhedron induced on the orthogonal complement of ``facet`` is semistable.
+    def has_B2(self, comp_poly, facet, check=True):
+        r"""Tests whether ``comp_poly`` has property ``B2`` with respect to ``facet``, which means the complementary polyhedron induced on the orthogonal complement of ``facet`` is semistable.
 
         INPUT:
             - ``comp_poly`` -- a complementary polyhedron of the ambient root system
             - ``facet`` -- a facet of the ambient root system, represented as a tuple of vertices in the weight lattice
-            - ``check`` -- checks if ``comp_poly`` is a complementary polyhedron or not
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
 
-        OUTPUT: ``True`` if the complementary polyhedron induced on :math:`P^\perp` is stable, and ``False`` otherwise
+        OUTPUT: ``True`` if the complementary polyhedron induced on :math:`P^\perp` is semistable, and ``False`` otherwise
 
         EXAMPLE::
 
@@ -1123,7 +1127,7 @@ class RootSystem(BaseRootSystem):
             sage: alpha = V.simple_roots()
             sage: comp_poly = {(Lambda[1], Lambda[2]): 1/2*alpha[2], (-Lambda[1] + Lambda[2], -Lambda[1]): alpha[1]+alpha[2], (-Lambda[2], Lambda[1] - Lambda[2]): alpha[2], (-Lambda[1] + Lambda[2], Lambda[2]): 1/2*(alpha[1]+alpha[2]), (Lambda[1], Lambda[1] - Lambda[2]): alpha[2], (-Lambda[2], -Lambda[1]): alpha[1]+alpha[2]}
             sage: Facet = A2.facets()[1]
-            sage: A2.has_C2(comp_poly, Facet)
+            sage: A2.has_B2(comp_poly, Facet)
             False
 
         """
@@ -1135,14 +1139,14 @@ class RootSystem(BaseRootSystem):
 
         return self_P.is_semistable(comp_poly_P, check=False)
 
-    def canonical_facets(self, comp_poly):
-        r"""Returns the canonical facets satisfying both properties ``C1`` and ``C2``. A facet satisfies ``C1`` if all of its numerical invariants are greater than 0. It satisfies ``C2`` if the complementary polyhedron induced on the orthogonal complement of the facet is semistable.
+    def special_facets(self, comp_poly, check=True):
+        r"""Returns the special facet, i.e., the first facet (in the order of ``facets()``) satisfying both properties ``B1`` and ``B2``. A facet satisfies ``B1`` if all of its numerical invariants are greater than 0. It satisfies ``B2`` if the complementary polyhedron induced on the orthogonal complement of the facet is semistable.
 
         INPUT:
             - ``comp_poly`` -- a complementary polyhedron of the ambient root system
-            - ``facet`` -- a facet of the ambient root system, represented as a tuple of vertices in the weight lattice
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
 
-        OUTPUT: A list of facets satisfying both ``J1`` and ``J2``, if ``check`` is ``True``, we validate that ``comp_poly`` is a complementary polyhedron.
+        OUTPUT: A facet, represented as a tuple of vertices in the weight lattice, satisfying both ``B1`` and ``B2``, or ``None`` if no such facet exists
 
         EXAMPLE::
 
@@ -1154,25 +1158,26 @@ class RootSystem(BaseRootSystem):
             sage: Lambda = W.fundamental_weights()
             sage: alpha = V.simple_roots()
             sage: comp_poly = {(Lambda[1], Lambda[2]): 1/2*alpha[2], (-Lambda[1] + Lambda[2], -Lambda[1]): alpha[1]+alpha[2], (-Lambda[2], Lambda[1] - Lambda[2]): alpha[2], (-Lambda[1] + Lambda[2], Lambda[2]): 1/2*(alpha[1]+alpha[2]), (Lambda[1], Lambda[1] - Lambda[2]): alpha[2], (-Lambda[2], -Lambda[1]): alpha[1]+alpha[2]}
-            sage: A2.canonical_facets(comp_poly)
+            sage: A2.special_facets(comp_poly)
             (Lambda[2],)
+
         """
-        if not self.is_comp_poly(comp_poly):
+        if check and not self.is_comp_poly(comp_poly):
             raise ValueError("comp_poly must be a complementary polyhedron")
     
         for facet in self.facets():
-            if self.has_C1(comp_poly, facet, check=False) and self.has_C2(comp_poly, facet, check=False):
+            if self.has_B1(comp_poly, facet, check=False) and self.has_B2(comp_poly, facet, check=False):
                 return facet
         return None
 
-    def JH_facets(self, comp_poly):
+    def JH_facets(self, comp_poly, check=True):
         r"""Returns the Jordan-Hölder facets satisfying both properties ``J1`` and ``J2`` for a semistable complementary polyhedron. A facet satisfies ``J1`` if all of its numerical invariants vanish. It satisfies ``J2`` if the complementary polyhedron induced on the orthogonal complement of the facet is stable.
 
         INPUT:
-            - ``comp_poly`` -- a complementary polyhedron of the ambient root system
-            - ``facet`` -- a facet of the ambient root system, represented as a tuple of vertices in the weight lattice
+            - ``comp_poly`` -- a semistable complementary polyhedron of the ambient root system; a ``ValueError`` is raised if it is not semistable
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
 
-        OUTPUT: A list of facets satisfying both ``J1`` and ``J2``.
+        OUTPUT: A list of all facets satisfying both ``J1`` and ``J2`` of the same dimension as the first such facet found
 
         EXAMPLE::
 
@@ -1188,21 +1193,19 @@ class RootSystem(BaseRootSystem):
             [(-Lambda[2],), (Lambda[2],)]
         
         """
-        if not self.is_comp_poly(comp_poly):
+        if check and not self.is_comp_poly(comp_poly):
             raise ValueError("comp_poly must be a complementary polyhedron")
 
-        if not self.is_semistable(comp_poly):
+        if not self.is_semistable(comp_poly, check=False):
             raise ValueError("comp_poly must be semistable")
 
         facets = self.facets()
 
         # First find one J1/J2 facet and determine its dimension.
         target_size = None
-        first_facet = None
 
         for facet in facets:
             if self.has_J1(comp_poly, facet, check=False) and self.has_J2(comp_poly, facet, check=False):
-                first_facet = facet
                 target_size = len(facet)
                 break
 
@@ -1220,52 +1223,51 @@ class RootSystem(BaseRootSystem):
         ]
 
     def is_polystable(self, comp_poly, check=True):
-            r"""Tests whether ``comp_poly`` is polystable. A complementary polyhedron is polystable if the degree of every one-dimensional facet is less than or equal to zero, and degree 0 facets have degree 0 opposite facets
-    
-            INPUT:
-                - ``comp_poly`` -- a complementary polyhedron
-                - ``check`` -- checks if ``comp_poly`` is a complementary polyhedron or not
-    
-    
-            OUTPUT: ``True`` if ``comp_poly`` is a semistable complementary polyhedron, and ``False`` otherwise
-    
-            EXAMPLE::
-    
-                sage: from cpoly import RootSystem, greater_than
-    
-                sage: A2 = RootSystem(['A', 2])
-                sage: W = A2.weight_lattice()
-                sage: V = A2.root_space()
-                sage: Lambda = W.fundamental_weights()
-                sage: alpha = V.simple_roots()
-                sage: comp_poly = {(Lambda[1], Lambda[2]): -alpha[1], (-Lambda[1] + Lambda[2], -Lambda[1]): alpha[1], (-Lambda[2], Lambda[1] - Lambda[2]): -alpha[1], (-Lambda[1] + Lambda[2], Lambda[2]): alpha[1], (Lambda[1], Lambda[1] - Lambda[2]): -alpha[1], (-Lambda[2], -Lambda[1]): alpha[1]}
-                sage: A2.is_polystable(comp_poly)
-                True
-            
-            """
-            if check and not self.is_comp_poly(comp_poly):
-                raise ValueError("comp_poly must be a complementary polyhedron")
+        r"""Tests whether ``comp_poly`` is polystable. A complementary polyhedron is polystable if the degree of every one-dimensional facet is less than or equal to zero, and every one-dimensional facet of degree zero has an opposite facet which also has degree zero.
 
-            facets = self.facets_one_dimensional()
+        INPUT:
+            - ``comp_poly`` -- a complementary polyhedron
+            - ``check`` -- (default: ``True``) if ``True``, checks that ``comp_poly`` is a complementary polyhedron
 
-            # Compute every degree only once.
-            degrees = {
-                facet: self.degree(comp_poly, facet)
-                for facet in facets
-            }
+        OUTPUT: ``True`` if ``comp_poly`` is a polystable complementary polyhedron, and ``False`` otherwise
 
-            for facet, degree in degrees.items():
-                # Polystability implies semistability.
-                if degree > 0:
+        EXAMPLE::
+
+            sage: from cpoly import RootSystem, greater_than
+
+            sage: A2 = RootSystem(['A', 2])
+            sage: W = A2.weight_lattice()
+            sage: V = A2.root_space()
+            sage: Lambda = W.fundamental_weights()
+            sage: alpha = V.simple_roots()
+            sage: comp_poly = {(Lambda[1], Lambda[2]): -alpha[1], (-Lambda[1] + Lambda[2], -Lambda[1]): alpha[1], (-Lambda[2], Lambda[1] - Lambda[2]): -alpha[1], (-Lambda[1] + Lambda[2], Lambda[2]): alpha[1], (Lambda[1], Lambda[1] - Lambda[2]): -alpha[1], (-Lambda[2], -Lambda[1]): alpha[1]}
+            sage: A2.is_polystable(comp_poly)
+            True
+        
+        """
+        if check and not self.is_comp_poly(comp_poly):
+            raise ValueError("comp_poly must be a complementary polyhedron")
+
+        facets = self.facets_one_dimensional()
+
+        # Compute every degree only once.
+        degrees = {
+            facet: self.degree(comp_poly, facet)
+            for facet in facets
+        }
+
+        for facet, degree in degrees.items():
+            # Polystability implies semistability.
+            if degree > 0:
+                return False
+
+            # A degree-zero facet must have a degree-zero opposite facet.
+            if degree == 0:
+                opposite = (-facet[0],)
+
+                if opposite not in degrees:
                     return False
 
-                # A degree-zero facet must have a degree-zero opposite facet.
-                if degree == 0:
-                    opposite = (-facet[0],)
-
-                    if opposite not in degrees:
-                        return False
-
-                    if degrees[opposite] != 0:
-                        return False
-            return True
+                if degrees[opposite] != 0:
+                    return False
+        return True
