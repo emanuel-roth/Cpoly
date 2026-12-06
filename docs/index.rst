@@ -6,7 +6,7 @@ CPoly
 
 .. only:: html
 
-   This page can also be read as a `pdf <_static/cpoly.pdf>`_.
+   This documentation can also be read as a `pdf <_static/cpoly.pdf>`_.
 
 We were inspired by `QuiverCombinatoricsTools <https://quivercombinatoricstools.github.io/>`_.
 
